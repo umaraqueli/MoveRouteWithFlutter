@@ -1,0 +1,4 @@
+interface:
+  display_name: MoveRoute Flutter
+  short_description: Desenvolva o MoveRoute com MVVM e camadas separadas
+  default_prompt: Implemente esta tarefa no MoveRoute seguindo a skill move-route-flutter e valide com format, analyze e test.
