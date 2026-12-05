@@ -135,3 +135,47 @@ As fases são pequenas, sequenciais e verificáveis. Uma fase só deve avançar 
 - [ ] Avaliar compartilhamento de avaliações ou relatos de experiência, sem publicar dados pessoais ou coordenadas precisas.
 
 **Verificação:** avaliação não é tratada como garantia de segurança e a exclusão remove os dados associados.
+
+## TODO próximo — Integração com Strava e evolução de desempenho
+
+Objetivo: permitir que a pessoa conecte voluntariamente sua conta Strava, importe atividades
+autorizadas e acompanhe a evolução de tempo e ritmo. A assinatura Premium pode melhorar a
+experiência da pessoa no Strava, mas não substitui a validação de acesso à API, OAuth, escopos,
+limites, termos e aprovação do aplicativo.
+
+- [ ] Confirmar no Strava Developer Portal a disponibilidade da API para o aplicativo, requisitos de OAuth, escopos, limites de requisição, termos e necessidade de aprovação/revisão.
+- [ ] Definir `StravaService` e `StravaRepository` sem acoplar o domínio aos modelos externos do Strava.
+- [ ] Implementar conexão OAuth com consentimento explícito, escopo mínimo de leitura e armazenamento seguro de tokens fora do Flutter Web.
+- [ ] Definir modelo de atividade importada com modalidade, data, distância, duração em movimento, ritmo/velocidade, elevação e identificador externo.
+- [ ] Implementar sincronização incremental, paginação, deduplicação, estados de carregamento/erro e tratamento de rate limit.
+- [ ] Permitir atualizar, desconectar a conta e excluir os dados importados do Strava no MoveRoute.
+- [ ] Criar tela de Atividades com lista, filtros por modalidade/período e estados vazio, carregando, erro e sucesso.
+- [ ] Criar gráficos de evolução de tempo e pace/velocidade por período, distinguindo dados importados do Strava de estimativas e inferências da IA.
+- [ ] Definir agregações para semana, mês e período personalizado, tratando ausência de atividades e modalidades incompatíveis.
+- [ ] Adicionar testes de contrato do Service, Repository, sincronização, deduplicação, conversão de métricas e ViewModel dos gráficos.
+- [ ] Documentar privacidade, retenção, revogação de acesso e ausência de compartilhamento automático das atividades.
+
+**Verificação:** uma conta conectada importa atividades sem duplicação, a pessoa consegue revogar e excluir os dados, e os gráficos mostram evolução de tempo e ritmo com origem e unidade claramente identificadas.
+
+## TODO futuro — Rotas pré-construídas com dados abertos (registrado em 2026-11-28)
+
+Ideia: a IA deixa de inventar o percurso e passa a escolher e descrever opções já calculadas
+com dados medidos. Relaciona-se às Fases 3, 8, 9 e 10.
+
+- [ ] Avaliar o OpenRouteService (modo ida e volta, chave gratuita) e o GraphHopper como
+  geradores de circuitos com distância real, subida/descida, inclinação, piso e tipo de via.
+- [ ] Gerar 3–5 candidatos por pedido (variando o `seed`) no backend seguro da Fase 3.
+- [ ] Usar a Overpass API (OpenStreetMap) para medir a proporção de parques (`leisure=park`),
+  iluminação (`lit=yes`) e vias principais em cada candidato.
+- [ ] Pontuar e filtrar os candidatos em código conforme modalidade, distância, preferências e
+  terreno; enviar à IA só um resumo dos 2–3 melhores, sem coordenadas precisas.
+- [ ] A IA escolhe e redige descrição, observações e limitações; métricas exibidas como
+  "medido" e texto como "gerado por IA".
+- [ ] Abrir no Google Maps por link (gratuito) com origem e até ~9 pontos amostrados do traçado.
+- [ ] Ampliar `RouteSuggestion` com traçado (coordenadas) e métricas medidas.
+- [ ] Exibir a atribuição "© OpenStreetMap contributors" (licença ODbL).
+- [ ] Tratar ausência de dado do OSM (ex.: `lit` incompleto) como "sem informação".
+- [ ] Conferir cotas e termos atuais do OpenRouteService e das APIs do Google antes de adotar.
+
+**Verificação:** distância e relevo exibidos vêm de cálculo medido, não da IA; o fluxo funciona
+com dados parciais do OSM.

@@ -106,7 +106,8 @@ class ExploreViewModel extends ChangeNotifier {
   Future<bool> openGeneratedRoute() async {
     final suggestion = _generation.suggestion;
     if (suggestion == null) return false;
-    return _mapService.openRoute(location: _location, route: suggestion);
+    return _mapService.openRoute(
+        location: _location, route: suggestion, activity: _activityMode);
   }
 
   Future<void> requestLocation() async {

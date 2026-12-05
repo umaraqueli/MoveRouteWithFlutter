@@ -74,6 +74,87 @@ Para executar no navegador:
 flutter run -d chrome
 ```
 
+## Gateway local de desenvolvimento
+
+O gateway (`tool/dev_gateway.mjs`) gera as rotas com o **Codex CLI** da sua
+máquina, usando o login do ChatGPT, sem chave de API. Pré-requisito: o Codex
+instalado e logado (`codex login`).
+
+```bash
+./tool/run_gateway.sh
+```
+
+Ele ficará disponível em `http://127.0.0.1:8788` (no `.env`,
+`ROUTE_GATEWAY_URL=http://127.0.0.1:8788`):
+
+```bash
+curl -X POST http://127.0.0.1:8788/api/routes \
+  -H 'Content-Type: application/json' \
+  -d '{"activity":"corrida","distanceKm":5,"manualAddress":"Parque Ibirapuera"}'
+```
+
+Cada rota leva de 10 a 40 segundos. Variáveis opcionais:
+
+| Variável | Padrão | Para quê |
+|---|---|---|
+| `ROUTE_GATEWAY_MODE` | `codex` | `stub` devolve uma rota fixa, sem IA |
+| `ROUTE_GATEWAY_PORT` | `8788` | Porta (a 8787 fica livre para o claude-openai) |
+| `ROUTE_GATEWAY_HOST` | `127.0.0.1` | `0.0.0.0` para testar no celular pela rede (no app, `http://<IP do Mac>:8788`) |
+| `CODEX_MODEL` | padrão do Codex | Modelo (os disponíveis aparecem no `/model` do Codex) |
+| `CODEX_EFFORT` | `low` | Esforço de raciocínio |
+| `CODEX_TIMEOUT_MS` | `120000` | Tempo máximo por rota |
+| `CODEX_MAX_CONCURRENT` | `2` | Rotas geradas ao mesmo tempo (acima disso, 429) |
+| `CODEX_BIN` | `codex` | Caminho do binário |
+
+Exemplo: `ROUTE_GATEWAY_HOST=0.0.0.0 ./tool/run_gateway.sh`.
+
+O Codex roda sem acesso a arquivos (`--sandbox read-only`), numa pasta
+temporária, sem gravar sessão e sem ler o seu `~/.codex/config.toml`.
+
+### Contrato, prompt e validação
+
+| Arquivo | O quê |
+|---|---|
+| `tool/route_contract.mjs` | Contrato: entrada (`parseRouteRequest`), saída (`ROUTE_SCHEMA`) e validação local (`validateRoute`) |
+| `tool/route_prompt_builder.mjs` | PromptBuilder: monta o prompt |
+| `tool/dev_gateway.mjs` | Recebe o pedido, chama o Codex, valida e responde |
+
+A saída tem `routeType` (`ida_e_volta`), `waypointDistanceKm` (distância até o
+retorno, cerca da metade do total) e os campos do `RouteSuggestion` do app.
+
+O prompt tem uma seção por técnica:
+
+| Seção | Técnica |
+|---|---|
+| `PAPEL` | Role prompting (treinador de corrida e ciclismo) |
+| `REGRAS` | Instruções explícitas: total de ida e volta, retorno em `retornoKm` (metade), sem afirmar segurança, texto simples |
+| `VALIDAÇÕES INTERNAS` | O modelo confere distância, tempo e limitações e retorna somente o JSON final (sem pedir o raciocínio) |
+| `EXEMPLOS` | Few-shot: dois pares entrada → saída com lugares fictícios, ensinando que 5 km de ida e volta = retorno a 2,5 km |
+| `CORREÇÃO` | Só na regeneração: os motivos da recusa anterior |
+| `DADOS` | O pedido, com coordenadas arredondadas (~100 m), conforme a constituição (IV) |
+
+Fluxo no gateway:
+
+```
+Gerar rota (Codex) → validação local → aprovada: responde
+                                     → recusada: gera de novo uma vez, com os motivos
+                                                  → recusada de novo: erro 502
+```
+
+A validação local recusa: campo obrigatório vazio, valores menores ou iguais a
+zero, `limitations` vazia, total longe do pedido (±20%), retorno longe da metade
+(±25%), duração incoerente com a velocidade da atividade (±30%), frases que
+apresentam a rota como segura ou validada e links ou markdown.
+
+```bash
+node tool/route_prompt_builder.mjs   # mostra um prompt de exemplo
+node --test tool/*.test.mjs          # testes do contrato e do PromptBuilder
+```
+
+Este gateway é só para desenvolvimento: consome a cota da sua assinatura do
+ChatGPT e roda na sua máquina. Para uso por outras pessoas, publique um backend
+controlado pelo projeto, com chave de API, autenticação e limites de uso.
+
 ## Verificações
 
 Antes de considerar uma alteração concluída:

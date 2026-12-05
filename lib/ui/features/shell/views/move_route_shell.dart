@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../explore/views/explore_view.dart';
+import '../../activities/views/activity_evolution_view.dart';
 
 class MoveRouteShell extends StatefulWidget {
   const MoveRouteShell({super.key});
@@ -14,21 +15,7 @@ class _MoveRouteShellState extends State<MoveRouteShell> {
 
   static const _pages = <Widget>[
     ExploreView(),
-    _PlaceholderView(
-      icon: Icons.route_outlined,
-      title: 'Minhas rotas',
-      description: 'Suas rotas salvas aparecerão aqui.',
-    ),
-    _PlaceholderView(
-      icon: Icons.timer_outlined,
-      title: 'Atividades',
-      description: 'Suas atividades gravadas aparecerão aqui.',
-    ),
-    _PlaceholderView(
-      icon: Icons.person_outline,
-      title: 'Perfil',
-      description: 'Preferências e privacidade.',
-    ),
+    ActivityEvolutionView(),
   ];
 
   @override
@@ -52,60 +39,11 @@ class _MoveRouteShellState extends State<MoveRouteShell> {
             label: 'Explorar',
           ),
           NavigationDestination(
-            icon: Icon(Icons.route_outlined),
-            selectedIcon: Icon(Icons.route),
-            label: 'Minhas rotas',
-          ),
-          NavigationDestination(
             icon: Icon(Icons.timer_outlined),
             selectedIcon: Icon(Icons.timer),
             label: 'Atividades',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Perfil',
-          ),
         ],
-      ),
-    );
-  }
-}
-
-class _PlaceholderView extends StatelessWidget {
-  const _PlaceholderView({
-    required this.icon,
-    required this.title,
-    required this.description,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 56, color: theme.colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(title, style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            Text(
-              description,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

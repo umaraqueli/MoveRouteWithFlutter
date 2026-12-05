@@ -5,6 +5,7 @@ import 'data/services/location_service.dart';
 import 'data/repositories/route_repository.dart';
 import 'data/services/route_ai_service.dart';
 import 'data/services/gemini_route_ai_service.dart';
+import 'data/services/gateway_route_ai_service.dart';
 import 'data/services/map_service.dart';
 import 'ui/core/app_theme.dart';
 import 'ui/features/explore/view_models/explore_view_model.dart';
@@ -24,16 +25,19 @@ class MoveRouteApp extends StatelessWidget {
       'GEMINI_MODEL',
       defaultValue: 'gemini-3.5-flash-lite',
     );
+    const gatewayUrl = String.fromEnvironment('ROUTE_GATEWAY_URL');
     return ChangeNotifierProvider(
       create: (_) => ExploreViewModel(
         locationService: GeolocatorLocationService(),
         routeRepository: RouteRepository(
-          service: geminiApiKey.isEmpty
-              ? DemoRouteAiService()
-              : GeminiRouteAiService(
-                  apiKey: geminiApiKey,
-                  model: geminiModel,
-                ),
+          service: gatewayUrl.isNotEmpty
+              ? GatewayRouteAiService(baseUrl: gatewayUrl)
+              : geminiApiKey.isEmpty
+                  ? DemoRouteAiService()
+                  : GeminiRouteAiService(
+                      apiKey: geminiApiKey,
+                      model: geminiModel,
+                    ),
         ),
         mapService: GoogleMapsService(),
       ),
